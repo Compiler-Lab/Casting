@@ -1,11 +1,12 @@
 #include "utils.h"
+#include "backend/backend.h"
 #include "diagnostic.h"
 #include <iostream>
 #include <string>
 #include <string_view>
 
 void cli_usage(int status) {
-    std::cerr << "Casting [ -o <path> ] <file>\n";
+    std::cerr << "Casting --backend <legacy|ir> [ -o <path> ] <file>\n";
     std::exit(status);
 }
 
@@ -32,6 +33,24 @@ CliOptions parse_args(int argc, char** argv) {
 
         if (arg.starts_with("-o")) {
             opts.output_path = std::string(arg.substr(2));
+            continue;
+        }
+
+        if (arg == "--backend") {
+
+            if (num_agrs + 1 >= argc) {
+                cli_usage(2);
+            }
+
+            std::string_view val = argv[++num_agrs];
+
+            if (val == "legacy") {
+                opts.backend.kind = BackendKind::Legacy;
+            } else if (val == "ir") {
+                opts.backend.kind = BackendKind::CastingIR;
+            } else {
+                diagnostic::fatal("unknown backend: " + std::string(val));
+            }
             continue;
         }
 

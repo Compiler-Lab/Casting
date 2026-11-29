@@ -43,4 +43,21 @@ check unknown-arg
 ! "$CC" -o "$tmp/out" 2>/dev/null
 check no-input
 
+# --backend legacy
+rm -f "$tmp/out"
+"$CC" --backend legacy -o "$tmp/out" "$tmp/empty.c" && grep -q '\.text' "$tmp/out"
+check backend-legacy
+
+# --backend ir (not implemented yet)
+! "$CC" --backend ir -o "$tmp/out" "$tmp/empty.c" 2>/dev/null
+check backend-ir-unimplemented
+
+# --backend bogus
+! "$CC" --backend bogus -o "$tmp/out" "$tmp/empty.c" 2>/dev/null
+check backend-invalid
+
+# --backend missing argument
+! "$CC" --backend 2>/dev/null
+check backend-missing-arg
+
 echo OK

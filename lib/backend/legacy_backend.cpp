@@ -1,13 +1,13 @@
-#include "codegen.h"
+#include "backend/legacy_backend.h"
 #include "astnode.h"
 #include "diagnostic.h"
 #include "tokenize.h"
 #include <iostream>
 
 // Round up n to the nearest multiple of align (e.g. 5,8 -> 8; 11,8 -> 16).
-int CodeGen::align_to(int n, int align) { return (n + align - 1) / align * align; }
+int LegacyBackend::align_to(int n, int align) { return (n + align - 1) / align * align; }
 
-void CodeGen::load(Type* ty) {
+void LegacyBackend::load(Type* ty) {
     if (ty->get_kind() == TypeKind::TY_ARRAY) {
         return;
     }
@@ -18,7 +18,7 @@ void CodeGen::load(Type* ty) {
     }
 }
 
-void CodeGen::store(Type* ty) {
+void LegacyBackend::store(Type* ty) {
     pop("%rdi");
 
     if (ty->get_kind() == TypeKind::TY_ARRAY) {
@@ -31,16 +31,16 @@ void CodeGen::store(Type* ty) {
     }
 }
 
-void CodeGen::push() {
+void LegacyBackend::push() {
     out_ << "    push %rax\n";
     depth++;
 }
-void CodeGen::pop(const char* reg) {
+void LegacyBackend::pop(const char* reg) {
     out_ << "    pop " << reg << "\n";
     depth--;
 }
 
-void CodeGen::emit_data(Program* program) {
+void LegacyBackend::emit_data(Program* program) {
     if (program->get_global_variable_begin()) {
         out_ << "    .data\n";
     } else {
@@ -63,7 +63,7 @@ void CodeGen::emit_data(Program* program) {
 // The SysV ABI passes the first six integer arguments in registers. We spill
 // them into the stack slots assigned to the function's parameter variables so
 // the rest of the compiler can treat parameters exactly like ordinary locals.
-void CodeGen::store_function_params(Function* fn) {
+void LegacyBackend::store_function_params(Function* fn) {
     if (fn->get_params().size() > args_regs.size())
         diagnostic::error_tok(fn->get_tok(), "too many function parameters");
 
@@ -78,7 +78,7 @@ void CodeGen::store_function_params(Function* fn) {
 }
 
 // Emit code to leave the address of the node in %rax. Valid for ND_VAR, ND_DEREF, ND_ADDR.
-void CodeGen::gen_addr(Node* node) {
+void LegacyBackend::gen_addr(Node* node) {
     switch (node->get_nodekind()) {
     case NodeKind::ND_VAR:
         out_ << "    lea " << node->get_var()->get_offset() << "(%rbp), %rax\n";
@@ -98,7 +98,7 @@ void CodeGen::gen_addr(Node* node) {
 }
 
 // Set each function's local var offsets and stack_size (16-byte aligned).
-void CodeGen::assign_lvar_offsets(Function* prog) {
+void LegacyBackend::assign_lvar_offsets(Function* prog) {
     for (Function* fn = prog; fn; fn = fn->get_next()) {
         int offset = 0;
         for (LocalVariable* var = fn->get_locals(); var; var = var->get_next()) {
@@ -109,7 +109,7 @@ void CodeGen::assign_lvar_offsets(Function* prog) {
     }
 }
 
-void CodeGen::gen_expr(Node* node) {
+void LegacyBackend::gen_expr(Node* node) {
     assert(node->get_tok() && node->get_tok()->get_line_no() > 0);
     out_ << "    .loc 1 " << node->get_tok()->get_line_no() << "\n";
     switch (node->get_nodekind()) {
@@ -204,7 +204,7 @@ void CodeGen::gen_expr(Node* node) {
     }
 }
 
-void CodeGen::gen_stmt(Node* node) {
+void LegacyBackend::gen_stmt(Node* node) {
     assert(node->get_tok() && node->get_tok()->get_line_no() > 0);
     out_ << "    .loc 1 " << node->get_tok()->get_line_no() << "\n";
     switch (node->get_nodekind()) {
@@ -259,7 +259,7 @@ void CodeGen::gen_stmt(Node* node) {
     diagnostic::error_tok(node->get_tok(), "invalid statement");
 }
 
-void CodeGen::generate(Program* program_translation_unit) {
+void LegacyBackend::generate(Program* program_translation_unit) {
 
     out_ << ".file 1 \"" << program_translation_unit->get_filename() << "\"\n";
     emit_data(program_translation_unit);
@@ -285,4 +285,9 @@ void CodeGen::generate(Program* program_translation_unit) {
         out_ << "    pop %rbp\n";
         out_ << "    ret\n";
     }
+}
+
+void LegacyBackend::emit(Program* program, std::ostream& out) {
+    LegacyBackend codegen(out);
+    codegen.generate(program);
 }

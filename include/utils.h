@@ -1,4 +1,5 @@
 #pragma once
+#include "backend/backend.h"
 #include "diagnostic.h"
 #include <fstream>
 #include <iostream>
@@ -8,6 +9,7 @@
 struct CliOptions {
     std::string input_path;
     std::string output_path;
+    BackendOptions backend;
 };
 
 [[noreturn]] void cli_usage(int status);

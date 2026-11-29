@@ -18,7 +18,9 @@ add_library(casting_core STATIC
     lib/diagnostic.cpp
     lib/tokenize.cpp
     lib/parser.cpp
-    lib/codegen.cpp
+    lib/backend/backend.cpp
+    lib/backend/legacy_backend.cpp
+    lib/backend/ir_backend.cpp
     lib/type.cpp
     lib/utils.cpp
 )
