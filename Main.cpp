@@ -1,4 +1,4 @@
-#include "codegen.h"
+#include "backend/backend.h"
 #include "context.h"
 #include "parser.h"
 #include "tokenize.h"
@@ -12,8 +12,8 @@ int main(int argc, char** argv) {
     Parser parser(token, ctx);
     Program* program_translation_unit = parser.parse(clis.input_path);
     OutputStream os(clis.output_path);
-    CodeGen codegen(os.get());
-    codegen.generate(program_translation_unit);
+    auto backend = make_backend(clis.backend);
+    backend->emit(program_translation_unit, os.get());
     os.flush_and_check(clis.output_path);
     return 0;
 }
