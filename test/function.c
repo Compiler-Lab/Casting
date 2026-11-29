@@ -58,6 +58,10 @@ int main() {
   ASSERT(3, ret_for());
   ASSERT(1, ret_stmt_expr());
 
+  ASSERT(0, check_align());
+  ASSERT(100, check_align() + 100);
+  ASSERT(100, (check_align() + 100) + 0);
+
   printf("OK\n");
   return 0;
 }

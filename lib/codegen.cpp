@@ -153,7 +153,13 @@ void CodeGen::gen_expr(Node* node) {
             pop(args_regs[i].data());
         }
         out_ << "    mov $0, %rax\n";
-        out_ << "    call " << node->get_func_name() << "\n";
+        if (depth % 2 == 0) {
+            out_ << "    call " << node->get_func_name() << "\n";
+        } else {
+            out_ << "    sub $8, %rsp\n";
+            out_ << "    call " << node->get_func_name() << "\n";
+            out_ << "    add $8, %rsp\n";
+        }
         return;
     }
 

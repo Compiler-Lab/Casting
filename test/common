@@ -9,3 +9,5 @@ void assert(int expected, int actual, char *code) {
     exit(1);
   }
 }
+
+int check_align(void) { return ((unsigned long)__builtin_frame_address(0)) & 15; }
